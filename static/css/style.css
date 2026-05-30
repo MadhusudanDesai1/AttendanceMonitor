@@ -1,0 +1,157 @@
+/* =========================================
+   DARK THEME GLOBAL STYLES
+========================================= */
+body {
+    background-color: #121212;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #333;
+    margin-bottom: 20px;
+}
+
+h1, h2, h3 {
+    color: #ffffff;
+    margin-top: 0;
+}
+
+/* Cards & Containers */
+.card, .chart-container, .table-container, .control-panel {
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+    border: 1px solid #333;
+    margin-bottom: 20px;
+}
+
+/* Dashboard Layout */
+.dashboard {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+}
+
+.video-feed {
+    width: 100%;
+    border-radius: 8px;
+    border: 2px solid #333;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.count-display {
+    font-size: 4.5rem;
+    font-weight: bold;
+    color: #007bff;
+    text-align: center;
+    margin: 10px 0;
+    text-shadow: 0 0 10px rgba(0, 123, 255, 0.3);
+}
+
+.subtitle {
+    text-align: center;
+    color: #888;
+}
+
+/* Inputs & Forms */
+input, select {
+    background: #2d2d2d;
+    color: #ffffff;
+    border: 1px solid #444;
+    padding: 10px;
+    border-radius: 5px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #007bff;
+}
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid #333; }
+th { background-color: #007bff; color: white; }
+tr:hover { background-color: #2a2a2a; }
+
+/* Status Badges */
+.status-badge { padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 0.9rem; }
+.status-badge.active { background-color: rgba(40, 167, 69, 0.2); color: #28a745; border: 1px solid #28a745; }
+.status-badge.error { background-color: rgba(220, 53, 69, 0.2); color: #dc3545; border: 1px solid #dc3545; }
+
+/* Nav Links */
+.nav-link {
+    text-decoration: none;
+    color: #adb5bd;
+    font-weight: bold;
+    padding: 8px 15px;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+.nav-link:hover, .nav-link.active {
+    background: #007bff;
+    color: white;
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+}
+
+/* =========================================
+   SPLASH SCREEN BOOT SEQUENCE
+========================================= */
+#splash-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #0a0a0a;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    transition: opacity 0.8s ease-out, visibility 0.8s ease-out;
+}
+
+.splash-title {
+    font-size: 4rem;
+    font-weight: bold;
+    background: linear-gradient(90deg, #007bff, #00ff88);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+    animation: pulse 2s infinite;
+}
+
+.splash-subtitle {
+    color: #00ff88;
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+    animation: fadeIn 2s;
+    font-family: monospace;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); filter: drop-shadow(0 0 10px rgba(0, 255, 136, 0.5)); }
+    100% { transform: scale(1); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

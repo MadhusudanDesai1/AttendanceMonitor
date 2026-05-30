@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raw Logs | GIT Vision Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .control-panel { display: flex; gap: 10px; }
+        .action-btn { padding: 10px 15px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; transition: opacity 0.3s;}
+        .action-btn:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Database Reports</h1>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <a href="/" class="nav-link">Live Dashboard</a>
+                <a href="/analytics" class="nav-link">📊 Analytics</a>
+            </div>
+        </header>
+        
+        <main class="table-container">
+            <h2>Saved Attendance Logs</h2>
+            
+            <div class="control-panel">
+                <a href="/api/export_excel" class="action-btn" style="background: #28a745; color: white;">📥 Download Excel</a>
+                
+                <button onclick="injectDummyData()" class="action-btn" style="background: #fd7e14; color: white;">🧪 Inject Dummy Data</button>
+                <button onclick="wipeData()" class="action-btn" style="background: #dc3545; color: white;">🗑️ Clear All Data</button>
+            </div>
+
+            <table id="reports-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date & Time</th>
+                        <th>Class Session</th>
+                        <th>Students Detected</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <tr><td colspan="4">Loading database records...</td></tr>
+                </tbody>
+            </table>
+        </main>
+    </div>
+
+    <script>
+        fetch('/api/reports')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('table-body');
+                tbody.innerHTML = ''; 
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">No records found.</td></tr>';
+                    return;
+                }
+                data.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>#${row.id}</td>
+                        <td>${row.timestamp}</td>
+                        <td style="font-weight: bold; color: #e0e0e0;">${row.status}</td>
+                        <td style="color: #00ff88; font-weight: bold; font-size: 1.1rem;">${row.detected_count}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            })
+            .catch(error => console.error('Error fetching reports:', error));
+
+        function wipeData() {
+            if(confirm("Are you sure you want to delete all attendance records? This cannot be undone.")) {
+                fetch('/api/reset_data', { method: 'POST' }).then(res => res.json()).then(() => location.reload());
+            }
+        }
+        function injectDummyData() {
+            if(confirm("This will wipe current logs and inject a rolling 7-day window of dummy data for your exam. Proceed?")) {
+                fetch('/api/generate_dummy', { method: 'POST' }).then(res => res.json()).then(() => location.reload());
+            }
+        }
+    </script>
+</body>
+</html>

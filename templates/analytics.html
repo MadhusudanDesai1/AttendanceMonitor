@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | GIT Vision Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/chart.js') }}"></script>
+    <style>
+        .controls { display: flex; justify-content: space-between; align-items: center; margin: 20px 0; }
+        .tabs button { padding: 10px 20px; font-weight: bold; cursor: pointer; border: none; background: #2d2d2d; color: #e0e0e0; border-radius: 5px; margin-right: 10px;}
+        .tabs button.active { background: #007bff; color: white; }
+        .date-picker { padding: 8px; font-weight: bold; width: auto; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Attendance Analytics</h1>
+            <div style="display: flex; gap: 15px;">
+                <a href="/" class="nav-link">Live Dashboard</a>
+                <a href="/reports" class="nav-link">Raw Logs</a>
+                <a href="/analytics" class="nav-link active">📊 Analytics</a>
+            </div>
+        </header>
+
+        <div class="controls">
+            <div class="tabs">
+                <button id="tab-daily" class="active" onclick="switchTab('daily')">Daily Class View</button>
+                <button id="tab-weekly" onclick="switchTab('weekly')">Weekly Summary</button>
+            </div>
+            <input type="date" id="date-selector" class="date-picker">
+        </div>
+        
+        <main id="view-daily" class="chart-container">
+            <h2 id="daily-title">Daily Analysis</h2>
+            <canvas id="dailyChart"></canvas>
+        </main>
+
+        <main id="view-weekly" class="chart-container hidden">
+            <h2>Weekly Analysis (Monday to Present)</h2>
+            <canvas id="weeklyChart"></canvas>
+        </main>
+    </div>
+
+    <script>
+        let globalRecords = [];
+        let dailyChartInstance = null;
+        let weeklyChartInstance = null;
+
+        // Chart.js Dark Theme Defaults
+        Chart.defaults.color = '#e0e0e0';
+        Chart.defaults.scale.grid.color = '#333333';
+
+        const todayStr = new Date().toISOString().split('T')[0];
+        document.getElementById('date-selector').value = todayStr;
+
+        fetch('/api/analytics_data')
+            .then(response => response.json())
+            .then(data => {
+                globalRecords = data.records;
+                renderDailyChart(todayStr);
+                renderWeeklyChart();
+            });
+
+        document.getElementById('date-selector').addEventListener('change', (e) => {
+            renderDailyChart(e.target.value);
+        });
+
+        function switchTab(view) {
+            document.getElementById('tab-daily').classList.toggle('active', view === 'daily');
+            document.getElementById('tab-weekly').classList.toggle('active', view === 'weekly');
+            document.getElementById('view-daily').classList.toggle('hidden', view !== 'daily');
+            document.getElementById('view-weekly').classList.toggle('hidden', view !== 'weekly');
+            document.getElementById('date-selector').style.display = view === 'daily' ? 'block' : 'none';
+        }
+
+        function renderDailyChart(selectedDate) {
+            document.getElementById('daily-title').textContent = `Class Analysis for ${selectedDate}`;
+            const daysLogs = globalRecords.filter(r => r.date === selectedDate);
+            const classMap = {};
+            daysLogs.forEach(log => { classMap[log.course] = log; });
+            const finalClasses = Object.values(classMap);
+
+            const labels = finalClasses.map(r => r.course);
+            const attended = finalClasses.map(r => r.attended);
+            const expected = finalClasses.map(r => r.expected);
+
+            if (dailyChartInstance) dailyChartInstance.destroy();
+
+            dailyChartInstance = new Chart(document.getElementById('dailyChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels.length ? labels : ['No classes recorded'],
+                    datasets: [
+                        { label: 'Students Present', data: attended, backgroundColor: '#00ff88' },
+                        { label: 'Expected Students', data: expected, backgroundColor: '#007bff' }
+                    ]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        function renderWeeklyChart() {
+            const weekSummary = {};
+            globalRecords.forEach(r => {
+                if (!weekSummary[r.date]) { weekSummary[r.date] = { date: r.date, classesObj: {} }; }
+                weekSummary[r.date].classesObj[r.course] = { attended: r.attended, expected: r.expected };
+            });
+
+            const labels = [];
+            const dailyAttendedTotal = [];
+            const dailyExpectedTotal = [];
+            
+            Object.keys(weekSummary).sort().forEach(date => {
+                labels.push(date);
+                let dayAttended = 0; let dayExpected = 0;
+                Object.values(weekSummary[date].classesObj).forEach(c => {
+                    dayAttended += c.attended; dayExpected += c.expected;
+                });
+                dailyAttendedTotal.push(dayAttended);
+                dailyExpectedTotal.push(dayExpected);
+            });
+
+            if (weeklyChartInstance) weeklyChartInstance.destroy();
+
+            weeklyChartInstance = new Chart(document.getElementById('weeklyChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'Total Present', data: dailyAttendedTotal, borderColor: '#00ff88', backgroundColor: 'rgba(0, 255, 136, 0.1)', tension: 0.1, fill: true, borderWidth: 3 },
+                        { label: 'Total Expected', data: dailyExpectedTotal, borderColor: '#007bff', tension: 0.1, fill: false, borderDash: [5, 5] }
+                    ]
+                },
+                options: { responsive: true, scales: { y: { beginAtZero: true } } }
+            });
+        }
+    </script>
+</body>
+</html>

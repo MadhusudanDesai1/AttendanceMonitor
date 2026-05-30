@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIT Vision Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div id="splash-screen">
+        <div class="splash-title">GIT Vision Monitor</div>
+        <div class="splash-subtitle">INITIALIZING NEURAL ENGINE...</div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>GIT Vision Monitor</h1>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <a href="/reports" class="nav-link">Raw Logs</a>
+                <a href="/analytics" class="nav-link">📊 Analytics</a>
+                <div class="status-badge" id="connection-status">Connecting...</div>
+            </div>
+        </header>
+        
+        <main class="dashboard">
+            <section class="video-section">
+                <div class="card" style="padding: 0; overflow: hidden; border: none;">
+                    <img src="{{ url_for('video_feed') }}" alt="Live Feed" class="video-feed" style="margin: 0; display: block; border: none; border-radius: 10px;">
+                </div>
+            </section>
+            
+            <section class="data-section">
+                <div class="card count-card">
+                    <h2>Current Attendance</h2>
+                    <p class="count-display" id="student-count">--</p>
+                    <p class="subtitle">Students Detected</p>
+                </div>
+                
+                <div class="card schedule-card">
+                    <h2>Active Session</h2>
+                    <h3 id="course-name" style="color: #00ff88; margin: 10px 0;">Loading...</h3>
+                    <p class="subtitle" style="margin-bottom: 15px;">Expected: <span id="expected-count">--</span> Students</p>
+                    
+                    <button id="save-btn" style="width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 1rem; font-weight: bold; transition: 0.3s;">
+                        Save Record to Database
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h2>Add New Class</h2>
+                    <form id="add-class-form" style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                        <input type="text" id="new-course" placeholder="Course Name" required>
+                        <select id="new-day" required>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                        </select>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="time" id="new-start" required>
+                            <input type="time" id="new-end" required>
+                        </div>
+                        <input type="number" id="new-expected" placeholder="Expected Students" required>
+                        <button type="submit" style="padding: 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">
+                            Add to Schedule
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        // Splash Screen Logic
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                splash.style.visibility = 'hidden';
+            }, 2500); // Stays on screen for 2.5 seconds
+        });
+    </script>
+</body>
+</html>
